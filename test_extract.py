@@ -31,6 +31,15 @@ BUSINESS = "<SECTION-1><TITLE>Ⅱ. 사업의 내용</TITLE><P>샘플 사업</P><
 
 
 class ExtractionTest(unittest.TestCase):
+    def test_listed_alphanumeric_stock_code(self):
+        meta, data, _ = fixture(BUSINESS)
+        meta["stock_code"] = "0017J0"
+        self.assertEqual(len(extract(meta, data)["selected"]), 1)
+        for code in ("", "01234", "0017j0", "0/0001", "1234567"):
+            meta["stock_code"] = code
+            with self.assertRaises(Invalid):
+                extract(meta, data)
+
     def test_dart_text_repair_preserves_original_bytes(self):
         piece = '<P ENG="R&D">A & B &amp; C <당분기><한글>값</한글><![CDATA[&]]></P>'
         meta, data, raw = fixture('<TITLE>Ⅱ. 사업의 내용</TITLE><!-- & -->\r\n'+piece*2, prefix="\ufeff")

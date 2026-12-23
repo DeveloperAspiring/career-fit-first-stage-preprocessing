@@ -169,7 +169,7 @@ def parse_tree(xml):
 
 def verify(meta, root):
     check(all(isinstance(meta.get(k), str) and meta[k].strip() for k in FIELDS), "METADATA")
-    check(re.fullmatch("[0-9]{8}", meta["corp_code"]) and re.fullmatch("[0-9]{6}", meta["stock_code"])
+    check(re.fullmatch("[0-9]{8}", meta["corp_code"]) and re.fullmatch("[0-9A-Z]{6}", meta["stock_code"])
           and meta["rcept_no"][:8] == meta["rcept_dt"] and meta["kind"] in KINDS, "METADATA")
     label, codes = KINDS[meta["kind"]]
     check(root.tag == "DOCUMENT" and len(root.findall("BODY")) == 1, "NOT_DOCUMENT")
