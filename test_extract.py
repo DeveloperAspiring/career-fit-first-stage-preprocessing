@@ -63,6 +63,29 @@ class ExtractionTest(unittest.TestCase):
         pos = result["index"][row["block_id"]]
         self.assertEqual(line.encode(), raw[pos["start"]:pos["end"]])
 
+    def test_only_unpaired_korean_cell_captions_are_text(self):
+        piece = '<TABLE><TR><TD WIDTH="30"><금융자산></TD><TD><부채>값</부채></TD></TR></TABLE>'
+        meta, data, raw = fixture("<TITLE>Ⅱ. 사업의 내용</TITLE>" + piece)
+        result = extract(meta, data)
+        row, = result["selected"]
+        self.assertIn("<금융자산>", row["text"])
+        self.assertIn("값", row["text"])
+        self.assertNotIn("<부채>", row["text"])
+        pos = result["index"][row["block_id"]]
+        self.assertIn("<금융자산>".encode(), raw[pos["start"]:pos["end"]])
+        with self.assertRaises(Invalid):
+            tree("<DOCUMENT><구조오류></DOCUMENT>".encode())
+
+    def test_paragraph_caption_preserves_markup(self):
+        piece = '<P>취득 <식품유통허가증> 현황</P><P><표1>표 제목</P><P><이름>값</이름></P>'
+        meta, data, raw = fixture("<TITLE>Ⅱ. 사업의 내용</TITLE>" + piece)
+        result = extract(meta, data)
+        self.assertEqual(["취득 <식품유통허가증> 현황", "<표1>표 제목", "값"],
+                         [row["text"] for row in result["selected"]])
+        for row in result["selected"]:
+            pos = result["index"][row["block_id"]]
+            self.assertTrue(raw[pos["start"]:pos["end"]].startswith(b"<P>"))
+
     def test_wrapper_tables_only(self):
         inner = "<TABLE><TR><TD>값</TD></TR></TABLE>"
         start = "<TITLE>Ⅱ. 사업의 내용</TITLE><TABLE><TBODY><TR><TD><P>표제</P>"

@@ -88,7 +88,14 @@ def repair(xml, audit):
                 continue
             label = re.compile(rb"<([^<>=\"'/&\r\n]{1,384})>").match(xml, start)
             value = label[1].decode() if label else ""
-            if (not (value in ("당분기", "전분기", "경고") or (" " in value.strip() and re.fullmatch(
+            # DART prints accounts, permits and table captions in angle brackets
+            # inside text-bearing elements. Never rewrite paired XML elements.
+            text_caption = False
+            if re.fullmatch(r"(?:[가-힣]{2,64}|표[0-9]{1,4})", value):
+                previous = xml.rfind(b"<", max(0, start-65536), start)
+                text_caption = previous >= 0 and re.fullmatch(
+                    rb"<(?:T[DH]|P)(?:\s[^<>]*)?>[^<>]*", xml[previous:start]) is not None
+            if (not (text_caption or value in ("당분기", "전분기", "경고") or (" " in value.strip() and re.fullmatch(
                     r"[가-힣0-9][가-힣A-Za-z0-9~().,%·ㆍ -]*", value)))
                     or label[1] in closing):
                 output.append(60)

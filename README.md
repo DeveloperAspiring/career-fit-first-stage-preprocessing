@@ -43,3 +43,7 @@ python -B scripts/check-primary-examples.py examples
 - `PRIMARY_DISABLE_CACHE=1`은 응답 캐시를 읽거나 쓰지 않고 서버에 `cache_prompt=false`를 요청한다. 검증된 CP2의 구조 복원은 유지한다.
 
 [목차 추출](extract.py) · [선별](review.py) · [결과 검증](verify_result.py) · [메시지 계약](primary_message.py)
+
+## 전체 상장사 공시 호환성
+
+유가증권·코스닥·코넥스 정기보고서의 6자리 영문 대문자·숫자 종목코드를 처리한다. 본문의 닫는 태그가 없는 `<경고>`와 `이사ㆍ감사` 등의 재무 표기는 원문 바이트 좌표를 유지하며 파싱한다. 마스터의 `slave/primary`와 이 작업자의 버전을 함께 갱신해야 한다. 서로 다른 파서를 사용하면 CP2 재검증에서 거절될 수 있다. 전체 시장 설정과 호출 예산은 [수집기 README](https://github.com/DeveloperAspiring/career-fit-batch-api#readme)를 참조한다.
