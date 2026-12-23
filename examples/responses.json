@@ -1,0 +1,12 @@
+{
+  "rule": {
+    "aliases": {
+      "HEADING": "TITLE",
+      "PARAGRAPH": "P"
+    }
+  },
+  "decisions": {
+    "3. 주주총회 등에 관한 사항": "include",
+    "4. 의사록 편집 방식": "skip"
+  }
+}
