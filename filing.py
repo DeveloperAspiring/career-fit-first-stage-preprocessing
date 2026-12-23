@@ -88,8 +88,8 @@ def repair(xml, audit):
                 continue
             label = re.compile(rb"<([^<>=\"'/&\r\n]{1,384})>").match(xml, start)
             value = label[1].decode() if label else ""
-            if (not (value in ("당분기", "전분기") or (" " in value.strip() and re.fullmatch(
-                    r"[가-힣0-9][가-힣A-Za-z0-9~().,%· -]*", value)))
+            if (not (value in ("당분기", "전분기", "경고") or (" " in value.strip() and re.fullmatch(
+                    r"[가-힣0-9][가-힣A-Za-z0-9~().,%·ㆍ -]*", value)))
                     or label[1] in closing):
                 output.append(60)
                 cursor = start + 1

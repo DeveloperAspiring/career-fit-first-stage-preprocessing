@@ -54,6 +54,15 @@ class ExtractionTest(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(Invalid):
                 tree(("<DOCUMENT>A & B "+bad+"</DOCUMENT>").encode())
 
+    def test_unpaired_korean_financial_caption_with_araea(self):
+        line = "<P><경고> <이사ㆍ감사 전체의 보수현황></P>"
+        meta, data, raw = fixture("<TITLE>Ⅱ. 사업의 내용</TITLE>" + line)
+        result = extract(meta, data)
+        row, = result["selected"]
+        self.assertEqual("<경고> <이사ㆍ감사 전체의 보수현황>", row["text"])
+        pos = result["index"][row["block_id"]]
+        self.assertEqual(line.encode(), raw[pos["start"]:pos["end"]])
+
     def test_wrapper_tables_only(self):
         inner = "<TABLE><TR><TD>값</TD></TR></TABLE>"
         start = "<TITLE>Ⅱ. 사업의 내용</TITLE><TABLE><TBODY><TR><TD><P>표제</P>"
